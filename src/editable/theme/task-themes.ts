@@ -32,34 +32,35 @@ export type TaskTheme = {
   radius: string
 }
 
-const YELP_FONT = "'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif"
+const SITE_FONT = "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif"
+const BODY_FONT = "'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif"
 
-// Shared Yelp palette — every task inherits this; only kicker/note differ.
+// Unified community-green palette — every task inherits this; only kicker/note differ.
 const base = {
   dark: false,
-  fontDisplay: YELP_FONT,
-  fontBody: YELP_FONT,
+  fontDisplay: SITE_FONT,
+  fontBody: BODY_FONT,
   bg: '#ffffff',
   surface: '#ffffff',
-  raised: '#f7f7f7',
+  raised: '#f7f9f8',
   text: '#1a1a1a',
-  muted: '#6b6b6b',
-  line: '#e6e6e6',
-  accent: '#d32323',
-  accentSoft: '#fdecec',
+  muted: '#666666',
+  line: '#e0e6e3',
+  accent: '#2d7a4e',
+  accentSoft: '#e8f5ee',
   onAccent: '#ffffff',
-  glow: 'rgba(211,35,35,0.06)',
+  glow: 'rgba(45,122,78,0.06)',
   radius: '0.75rem',
 } satisfies Omit<TaskTheme, 'kicker' | 'note'>
 
 export const taskThemes: Record<TaskKey, TaskTheme> = {
-  article: { ...base, kicker: 'Articles', note: 'In-depth reads, guides and stories worth your time.' },
-  listing: { ...base, kicker: 'Businesses', note: 'Find, compare and connect with local businesses.' },
-  classified: { ...base, kicker: 'Marketplace', note: 'Fresh offers and listings, ready to act on.' },
-  image: { ...base, kicker: 'Photos', note: 'A visual feed of standout images and galleries.' },
-  sbm: { ...base, kicker: 'Bookmarks', note: 'Curated resources and links worth saving.' },
-  pdf: { ...base, kicker: 'Documents', note: 'Downloadable guides, reports and references.' },
-  profile: { ...base, kicker: 'People', note: 'Discover creators, businesses and profiles.' },
+  article: { ...base, kicker: 'Knowledge Hub', note: 'Expert guides, how-to articles, news and community insights.' },
+  listing: { ...base, kicker: 'Business Directory', note: 'Find, compare and connect with trusted local businesses.' },
+  classified: { ...base, kicker: 'Classifieds', note: 'Deals, offers and time-sensitive listings.' },
+  image: { ...base, kicker: 'Visual Gallery', note: 'A visual feed of standout images and community photography.' },
+  sbm: { ...base, kicker: 'Saved Resources', note: 'Curated bookmarks and community-shared resources.' },
+  pdf: { ...base, kicker: 'Document Library', note: 'Downloadable guides, reports and references.' },
+  profile: { ...base, kicker: 'Community Members', note: 'Discover writers, businesses and experts.' },
 }
 
 export function getTaskTheme(task: TaskKey): TaskTheme {
