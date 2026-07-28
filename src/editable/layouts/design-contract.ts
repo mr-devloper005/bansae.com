@@ -1,38 +1,38 @@
 import type { CSSProperties } from 'react'
 
 export const editableRootStyle = {
-  // Yelp-style system: clean white surfaces, signature red accent, hairline
-  // gray borders, near-black text. Flat (no gradients), generous and premium.
+  // Letsdiskuss-inspired: clean white surfaces, forest-green accent, hairline
+  // gray borders, near-black text. Flat, generous, modern.
   '--slot4-page-bg': '#ffffff',
   '--slot4-page-text': '#1a1a1a',
-  '--slot4-panel-bg': '#f7f7f7',
+  '--slot4-panel-bg': '#f7f9f8',
   '--slot4-surface-bg': '#ffffff',
-  '--slot4-muted-text': '#6b6b6b',
+  '--slot4-muted-text': '#666666',
   '--slot4-soft-muted-text': '#999999',
-  '--slot4-accent': '#d32323',
-  '--slot4-accent-fill': '#d32323',
-  '--slot4-accent-soft': '#fdecec',
+  '--slot4-accent': '#2d7a4e',
+  '--slot4-accent-fill': '#2d7a4e',
+  '--slot4-accent-soft': '#e8f5ee',
   '--slot4-on-accent': '#ffffff',
   '--slot4-dark-bg': '#1a1a1a',
   '--slot4-dark-text': '#ffffff',
-  '--slot4-media-bg': '#eeeeee',
+  '--slot4-media-bg': '#eef2ee',
   '--slot4-cream': '#ffffff',
-  '--slot4-warm': '#f7f7f7',
-  '--slot4-lavender': '#ffffff',
-  '--slot4-gray': '#f7f7f7',
+  '--slot4-warm': '#f7f9f8',
+  '--slot4-lavender': '#f0f8f3',
+  '--slot4-gray': '#f7f9f8',
   '--slot4-body-gradient': 'none',
   '--editable-page-bg': '#ffffff',
   '--editable-page-text': '#1a1a1a',
   '--editable-container': '1500px',
-  '--editable-border': '#e6e6e6',
+  '--editable-border': '#e0e6e3',
   '--editable-nav-bg': '#ffffff',
   '--editable-nav-text': '#1a1a1a',
-  '--editable-nav-active': '#d32323',
+  '--editable-nav-active': '#2d7a4e',
   '--editable-nav-active-text': '#ffffff',
-  '--editable-cta-bg': '#d32323',
+  '--editable-cta-bg': '#2d7a4e',
   '--editable-cta-text': '#ffffff',
   '--editable-search-bg': '#ffffff',
-  '--editable-footer-bg': '#ffffff',
+  '--editable-footer-bg': '#f7f9f8',
   '--editable-footer-text': '#1a1a1a',
 } as CSSProperties
 

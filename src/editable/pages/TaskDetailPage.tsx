@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Bookmark, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Bookmark, Building2, Camera, CheckCircle2, Download, ExternalLink, Eye, FileText, Globe2, Mail, MapPin, MessageSquare, Phone, Share2, Star, Tag, ThumbsUp, UserRound } from 'lucide-react'
 import { buildPostMetadata, buildTaskMetadata } from '@/lib/seo'
 import { fetchArticleComments, fetchTaskPostBySlug, fetchTaskPosts } from '@/lib/task-data'
 import { dedupeUrls } from '@/editable/cards/PostCards'
@@ -157,6 +157,40 @@ const reviewsOf = (post: SitePost) => {
   return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
 }
 
+// ─── Article detail stats helpers ──────────────────────────────────────────
+function articleDerivedViews(post: SitePost) {
+  const h = hashStr((post.slug || post.id || post.title || 'x') + 'views')
+  return Math.floor(400 + (h % 9600))
+}
+function articleDerivedLikes(post: SitePost) {
+  const h = hashStr((post.slug || post.id || post.title || 'x') + 'likes')
+  return Math.floor(2 + (h % 88))
+}
+function articleDerivedComments(post: SitePost) {
+  const h = hashStr((post.slug || post.id || post.title || 'x') + 'comments')
+  return Math.floor(1 + (h % 48))
+}
+function articleFormatCount(n: number) {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n)
+}
+function articleFormatDate(post: SitePost) {
+  const ds = post.updatedAt || post.publishedAt || post.createdAt
+  if (!ds) return ''
+  try { return new Date(ds).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) } catch { return '' }
+}
+function articleAuthorInitials(name?: string | null) {
+  if (!name) return 'G'
+  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+}
+const articleAvatarColors = [
+  'bg-[#e8f5ee] text-[#2d7a4e]', 'bg-[#e8f0fe] text-[#4a6cf7]',
+  'bg-[#fce8e6] text-[#c5221f]', 'bg-[#fff8e1] text-[#f9ab00]',
+  'bg-[#f3e8fd] text-[#9334e6]', 'bg-[#e6f4f1] text-[#0f9d76]',
+]
+function articleAvatarColor(seed: string) {
+  return articleAvatarColors[hashStr(seed) % articleAvatarColors.length]
+}
+
 function DetailMeta({ post, category, center = false }: { post: SitePost; category?: string; center?: boolean }) {
   const rating = ratingOf(post)
   const filled = Math.round(rating)
@@ -199,24 +233,141 @@ function BackLink({ task }: { task: TaskKey }) {
   )
 }
 
-// ----- Article: a quiet, centred reading column -----
+// ----- Article: two-column reading layout with sidebar -----
 function ArticleDetail({ post, related, comments }: { post: SitePost; related: SitePost[]; comments: Array<{ id: string; name: string; comment: string; createdAt: string }> }) {
   const images = getImages(post)
+  const authorName = post.authorName || SITE_CONFIG.name
+  const category = categoryOf(post, 'Article')
+  const date = articleFormatDate(post)
+  const views = articleDerivedViews(post)
+  const likes = articleDerivedLikes(post)
+  const commentCount = articleDerivedComments(post)
+  const initials = articleAuthorInitials(authorName)
+  const colorClass = articleAvatarColor(authorName)
+
   return (
-    <>
-      <article className="mx-auto max-w-4xl px-6 py-14 sm:py-20">
-        <BackLink task="article" />
-        <p className="mt-10 text-xs font-medium uppercase tracking-[0.28em] text-[var(--tk-accent)]">{categoryOf(post, 'Article')}</p>
-        <h1 className="editable-display mt-5 text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]">{post.title}</h1>
-        <div className="mt-6 text-sm text-[var(--tk-muted)]">
-          <span>{SITE_CONFIG.name}</span>
+    <div className="mx-auto max-w-[var(--editable-container)] px-6 py-10 lg:px-8">
+      <BackLink task="article" />
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {/* Main article column */}
+        <article className="min-w-0">
+          {/* Author header */}
+          <div className="flex items-center gap-3">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${colorClass}`}>
+              {initials}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-[var(--slot4-page-text)]">{authorName}</p>
+              {date && <p className="text-xs text-[var(--tk-muted)]">{date}</p>}
+            </div>
+            <Link
+              href="/signup"
+              className="shrink-0 rounded-full border border-[var(--tk-line)] px-3.5 py-1.5 text-xs font-semibold text-[var(--tk-text)] transition hover:border-[var(--tk-accent)] hover:text-[var(--tk-accent)]"
+            >
+              Follow
+            </Link>
+          </div>
+
+          {/* Category kicker + title */}
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[var(--tk-accent)]">{category}</p>
+          <h1 className="editable-display mt-3 text-balance text-3xl font-extrabold leading-[1.1] tracking-[-0.025em] sm:text-4xl lg:text-[2.8rem]">
+            {post.title}
+          </h1>
+
+          {/* Stats bar */}
+          <div className="mt-5 flex items-center gap-5 border-y border-[var(--tk-line)] py-3.5 text-[var(--tk-muted)]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium"><ThumbsUp className="h-4 w-4" /> {likes}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium"><MessageSquare className="h-4 w-4" /> {commentCount}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium"><Eye className="h-4 w-4" /> {articleFormatCount(views)}</span>
+            <span className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium transition hover:text-[var(--tk-accent)]"><Share2 className="h-4 w-4" /> Share</span>
+          </div>
+
+          {/* Featured image */}
+          {images[0] ? (
+            <div className="mt-8 overflow-hidden rounded-xl border border-[var(--tk-line)]">
+              <img src={images[0]} alt={post.title} className="aspect-[16/9] w-full object-cover" />
+            </div>
+          ) : null}
+
+          <BodyContent post={post} />
+          <EditableArticleComments slug={post.slug} comments={comments} />
+        </article>
+
+        {/* Sticky sidebar */}
+        <ArticleDetailSidebar post={post} related={related} />
+      </div>
+    </div>
+  )
+}
+
+function ArticleDetailSidebar({ post, related }: { post: SitePost; related: SitePost[] }) {
+  const taskConfig = getTaskConfig('article')
+  const authorName = post.authorName || SITE_CONFIG.name
+  const category = categoryOf(post, 'Article')
+  const initials = articleAuthorInitials(authorName)
+  const colorClass = articleAvatarColor(authorName)
+
+  return (
+    <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+      {/* Author card */}
+      <div className="rounded-xl border border-[var(--editable-border)] bg-[var(--tk-surface)] p-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--tk-muted)]">About the author</p>
+        <div className="mt-4 flex items-center gap-3">
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${colorClass}`}>
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-[var(--tk-text)]">{authorName}</p>
+            <p className="text-xs text-[var(--tk-muted)]">Community writer</p>
+          </div>
         </div>
-        {images[0] ? <img src={images[0]} alt="" className="mt-10 aspect-[16/9] w-full rounded-[var(--tk-radius)] border border-[var(--tk-line)] object-cover" /> : null}
-        <BodyContent post={post} />
-        <EditableArticleComments slug={post.slug} comments={comments} />
-      </article>
-      <RelatedStrip task="article" related={related} />
-    </>
+        <Link
+          href="/signup"
+          className="mt-4 inline-flex w-full items-center justify-center rounded-full border border-[var(--tk-line)] py-2 text-sm font-semibold text-[var(--tk-accent)] transition hover:bg-[var(--tk-accent-soft)]"
+        >
+          Follow
+        </Link>
+      </div>
+
+      {/* About this post */}
+      <div className="rounded-xl border border-[var(--editable-border)] bg-[var(--tk-surface)] p-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--tk-muted)]">About this article</p>
+        <div className="mt-4 grid gap-2.5 text-sm text-[var(--tk-muted)]">
+          <p className="inline-flex items-center gap-2"><Tag className="h-4 w-4 text-[var(--tk-accent)]" /> {category}</p>
+          <p className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--tk-accent)]" /> {SITE_CONFIG.name}</p>
+        </div>
+      </div>
+
+      {/* Related posts */}
+      {related.length > 0 && (
+        <div className="rounded-xl border border-[var(--editable-border)] bg-[var(--tk-surface)] p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <p className="text-sm font-bold tracking-[-0.01em] text-[var(--tk-text)]">More like this</p>
+            <Link href={taskConfig?.route || '/article'} className="text-xs font-semibold text-[var(--tk-accent)]">View all</Link>
+          </div>
+          <div className="grid gap-4">
+            {related.map((item) => {
+              const relatedHref = `${taskConfig?.route || '/article'}/${item.slug}`
+              const relatedImg = getImages(item)[0]
+              return (
+                <Link key={item.id || item.slug} href={relatedHref} className="group flex items-start gap-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--tk-line)] bg-[var(--tk-raised)]">
+                    {relatedImg ? (
+                      <img src={relatedImg} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <FileText className="h-5 w-5 text-[var(--tk-muted)]" />
+                    )}
+                  </div>
+                  <p className="line-clamp-2 text-sm font-medium leading-snug text-[var(--tk-text)] transition group-hover:text-[var(--tk-accent)]">
+                    {item.title}
+                  </p>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </aside>
   )
 }
 
