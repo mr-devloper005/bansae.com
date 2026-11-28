@@ -173,11 +173,6 @@ function articleDerivedComments(post: SitePost) {
 function articleFormatCount(n: number) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n)
 }
-function articleFormatDate(post: SitePost) {
-  const ds = post.updatedAt || post.publishedAt || post.createdAt
-  if (!ds) return ''
-  try { return new Date(ds).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) } catch { return '' }
-}
 function articleAuthorInitials(name?: string | null) {
   if (!name) return 'G'
   return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -238,7 +233,6 @@ function ArticleDetail({ post, related, comments }: { post: SitePost; related: S
   const images = getImages(post)
   const authorName = post.authorName || SITE_CONFIG.name
   const category = categoryOf(post, 'Article')
-  const date = articleFormatDate(post)
   const views = articleDerivedViews(post)
   const likes = articleDerivedLikes(post)
   const commentCount = articleDerivedComments(post)
@@ -258,7 +252,6 @@ function ArticleDetail({ post, related, comments }: { post: SitePost; related: S
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[var(--slot4-page-text)]">{authorName}</p>
-              {date && <p className="text-xs text-[var(--tk-muted)]">{date}</p>}
             </div>
             <Link
               href="/signup"
