@@ -582,9 +582,6 @@ function CompactCard({ post, href }: { post: SitePost; href: string }) {
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[var(--slot4-muted-text)]">
           {getExcerpt(post, 100)}
         </p>
-        {formatDate(post) && (
-          <p className="mt-2 text-xs text-[var(--slot4-muted-text)]">updated {formatDate(post)}</p>
-        )}
       </div>
     </Link>
   )

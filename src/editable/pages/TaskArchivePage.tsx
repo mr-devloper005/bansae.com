@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, Eye, FileText, Globe,
-  MapPin, MessageSquare, Phone, Search, Share2, Star, ThumbsUp, TrendingUp, UserRound,
+  MapPin, MessageSquare, Phone, Search, Share2, ThumbsUp, TrendingUp, UserRound,
 } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
@@ -88,16 +88,6 @@ const hashStr = (value: string) => {
   for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
   return h
 }
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
-}
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
 const derivedViews = (post: SitePost) => {
   const h = hashStr((post.slug || post.id || post.title || 'x') + 'views')
   return Math.floor(400 + (h % 9600))
@@ -134,22 +124,6 @@ const avatarColors = [
 ]
 function avatarColor(seed: string) {
   return avatarColors[hashStr(seed) % avatarColors.length]
-}
-
-function RatingLine({ post, center = false }: { post: SitePost; center?: boolean }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
-  return (
-    <div className={`mt-2.5 flex items-center gap-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${i < filled ? 'fill-[var(--slot4-accent)] text-[var(--slot4-accent)]' : 'fill-[var(--editable-border)] text-[var(--editable-border)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-semibold text-[var(--slot4-page-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--slot4-muted-text)]">({reviewsOf(post)})</span>
-    </div>
-  )
 }
 
 // ─── Page scaffolding ──────────────────────────────────────────────────────
@@ -374,7 +348,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
           <Link href={href}>
             <h2 className="editable-display text-lg font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] transition hover:text-[var(--slot4-accent)]">{post.title}</h2>
           </Link>
-          <RatingLine post={post} />
           {category && (
             <span className="mt-2 inline-block rounded-full bg-[var(--slot4-accent-soft)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--slot4-accent)]">
               {category}
@@ -464,7 +437,6 @@ function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
         <span className="rounded-full border border-[var(--editable-border)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--slot4-muted-text)]">{category}</span>
       </div>
       <h2 className="editable-display mt-5 text-xl font-bold leading-snug tracking-[-0.01em]">{post.title}</h2>
-      <RatingLine post={post} />
       <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[var(--slot4-muted-text)]">{getSummary(post)}</p>
       <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--slot4-accent)]">
         Open document <Download className="h-4 w-4" />
@@ -566,7 +538,6 @@ function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
       </div>
       <h2 className="editable-display mt-4 text-lg font-bold tracking-[-0.01em]">{post.title}</h2>
       {role && <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--slot4-accent)]">{role}</p>}
-      <RatingLine post={post} center />
       <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--slot4-muted-text)]">{getSummary(post)}</p>
     </Link>
   )
