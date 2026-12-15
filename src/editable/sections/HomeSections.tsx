@@ -307,7 +307,6 @@ function PostFeedCard({ post, href, task }: { post: SitePost; href: string; task
   const category = categoryOf(post)
   const image = getEditablePostImage(post)
   const authorName = post.authorName || 'Community Member'
-  const date = formatDate(post)
   const initials = authorInitials(authorName)
   const colorClass = avatarColor(authorName)
   const views = derivedViews(post)
@@ -369,9 +368,6 @@ function PostFeedCard({ post, href, task }: { post: SitePost; href: string; task
           <span className="rounded-full bg-[var(--slot4-accent-soft)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--slot4-accent)]">
             {category}
           </span>
-        )}
-        {date && (
-          <span className="ml-auto text-xs text-[var(--slot4-muted-text)]">updated {date}</span>
         )}
       </div>
       <div className="flex items-center gap-5 border-t border-[var(--editable-border)] px-5 py-3 text-[var(--slot4-muted-text)]">

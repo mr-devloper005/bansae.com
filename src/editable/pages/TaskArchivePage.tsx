@@ -251,7 +251,6 @@ function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: strin
   const image = getImage(post)
   const category = getCategory(post, 'Article')
   const authorName = post.authorName || 'Community Member'
-  const date = formatDate(post)
   const initials = authorInitials(authorName)
   const colorClass = avatarColor(authorName)
   const views = derivedViews(post)
@@ -313,7 +312,6 @@ function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: strin
             {category}
           </span>
         )}
-        {date && <span className="ml-auto text-xs text-[var(--slot4-muted-text)]">updated {date}</span>}
       </div>
 
       {/* Stats row */}
@@ -335,7 +333,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
   const website = getField(post, ['website', 'url'])
   const category = getCategory(post, 'Business')
   const summary = getSummary(post)
-  const date = formatDate(post)
 
   return (
     <article className={`${cardBase}`}>
@@ -360,7 +357,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
         {location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[var(--slot4-accent)]" />{location}</span>}
         {phone && <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 text-[var(--slot4-accent)]" />{phone}</span>}
         {website && <span className="inline-flex items-center gap-1.5"><Globe className="h-3.5 w-3.5 text-[var(--slot4-accent)]" />Website</span>}
-        {date && <span className="ml-auto">{date}</span>}
         <Link href={href} className="ml-auto inline-flex items-center gap-1 font-semibold text-[var(--slot4-accent)] hover:underline">
           View details <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
